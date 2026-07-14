@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>游大哥車資預付記帳本</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --border-color: #0056b3;
+            --active-bg: #e6f0fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        /* 全視窗手機配置 */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            padding: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 900;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .card {
+            border: 3px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #fff;
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 22px;
+            font-weight: 900;
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            font-size: 18px;
+            font-weight: bold;
+            border: 3px solid var(--border-color);
+            border-radius: 8px;
+            color: #000;
+            background-color: #ffffff;
+        }
+
+        input:focus {
+            background-color: var(--active-bg);
+            outline: none;
+        }
+
+        /* 快速點擊按鈕群組 */
+        .quick-btn-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .quick-btn {
+            background-color: #ffffff;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 12px 4px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .quick-btn:active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        /* 按鈕基本樣式 */
+        .btn {
+            display: block;
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 22px;
+            font-weight: 900;
+            cursor: pointer;
+            margin-bottom: 10px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            background-color: #003d80;
+        }
+
+        .btn-secondary {
+            background-color: #555555;
+        }
+
+        /* 儀表板與統計資訊 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background-color: #f0f7ff;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .info-title {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 22px;
+            font-weight: 900;
+            color: #000;
+        }
+
+        .info-value.negative {
+            color: #dc3545;
+        }
+
+        /* 列表與明細樣式 */
+        .record-item {
+            border-bottom: 3px solid #e9ecef;
+            padding: 15px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 900;
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .record-route {
+            font-size: 19px;
+            color: #000;
+            margin: 5px 0;
+        }
+
+        .record-amount {
+            color: #000;
+            font-weight: 900;
+            font-size: 20px;
+        }
+
+        .record-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-sm {
+            flex: 1;
+            padding: 10px;
+            font-size: 16px;
+            font-weight: 900;
+            border-radius: 6px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            background: #ffffff;
+            text-align: center;
+        }
+
+        .btn-edit {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-delete {
+            border-color: #dc3545;
+            color: #dc3545;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ccc;
+            font-size: 16px;
+        }
+
+        /* 讀取中遮罩 */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay" style="display: none;">🔄 雲端資料同步中...</div>
+
+    <div class="app-container">
+        <header>🚕 游大哥車資預付記帳本</header>
+        
+        <div class="main-content">
+            <!-- 雲端網址設定 (已內建，不需手動調整，除非網址變更) -->
+            <div class="card" style="border-style: dashed; display: none;" id="config-card">
+                <h2>⚙️ 雲端同步設定</h2>
+                <div class="form-group">
+                    <label for="gas-url">Google Apps Script 網頁應用程式 URL</label>
+                    <input type="text" id="gas-url" value="https://script.google.com/macros/s/AKfycby5EoMBnLGrqpEyS4XuOCZig2vsmDTJaD-pFaztrJN_9la2mZIcnCtA0lRit8V7ZWvY/exec" onchange="saveGasUrl()">
+                </div>
+            </div>
+
+            <!-- 預付與餘額統計資訊 -->
+            <div class="card" style="padding: 12px; margin-bottom: 15px;">
+                <div class="dashboard-grid">
+                    <div class="info-box">
+                        <div class="info-title">💰 總預付金額</div>
+                        <div class="info-value" id="prepaid-display">$0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-title">⚖️ 目前餘額</div>
+                        <div class="info-value" id="balance-display">$0</div>
+                    </div>
+                </div>
+                <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+                    <div class="info-box" style="background-color: #fff5f5; border-color: #dc3545;">
+                        <div class="info-title" style="color:#dc3545;">📉 已扣車資總計</div>
+                        <div class="info-value" style="color:#dc3545;" id="total-spent-display">$0</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" style="flex: 1; margin-top:5px; padding: 12px; font-size: 16px;" onclick="fetchCloudData()">🔄 重新整理資料</button>
+                    <button class="btn btn-secondary" style="flex: 0.3; margin-top:5px; padding: 12px; font-size: 16px; background-color: #777;" onclick="toggleConfig()">⚙️ 設定</button>
+                </div>
+            </div>
+
+            <!-- 設定預付金額 -->
+            <div class="card">
+                <h2>儲值 / 設定預付金額</h2>
+                <div class="form-group">
+                    <label for="prepaid-date">預付日期</label>
+                    <input type="date" id="prepaid-date">
+                </div>
+                <div class="form-group">
+                    <label for="prepaid-amount">輸入預付款 (元)</label>
+                    <input type="number" id="prepaid-amount" inputmode="numeric" placeholder="請輸入預付金額">
+                </div>
+                <button class="btn" onclick="addPrepaid()">新增預付款</button>
+                
+                <div style="margin-top: 15px;">
+                    <span style="color: var(--primary-color); font-size: 16px;">📜 預付儲值歷史：</span>
+                    <div id="prepaid-history-list" style="max-height: 120px; overflow-y: auto; margin-top: 8px; border: 1px solid #ccc; padding: 8px; border-radius: 6px;">
+                        <!-- 預付明細 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 記帳表單 -->
+            <div class="card">
+                <h2 id="form-title">新增車資紀錄</h2>
+                <input type="hidden" id="edit-index" value="">
+
+                <!-- 日期 -->
+                <div class="form-group">
+                    <label for="ride-date">乘車日期</label>
+                    <input type="date" id="ride-date">
+                </div>
+
+                <!-- 上車地點 -->
+                <div class="form-group">
+                    <label for="start-point">上車地點</label>
+                    <input type="text" id="start-point" placeholder="請輸入或點選快捷鍵">
+                    <div class="quick-btn-group">
+                        <button type="button" class="quick-btn" onclick="quickSelect('start', '南港家')">南港</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('start', '公司')">公司</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('start', '松山')">松山</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('start', '板橋家')">板橋</button>
+                    </div>
+                </div>
+
+                <!-- 下車地點 -->
+                <div class="form-group">
+                    <label for="end-point">下車地點</label>
+                    <input type="text" id="end-point" placeholder="請輸入或點選快捷鍵">
+                    <div class="quick-btn-group">
+                        <button type="button" class="quick-btn" onclick="quickSelect('end', '南港家')">南港</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('end', '公司')">公司</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('end', '松山')">松山</button>
+                        <button type="button" class="quick-btn" onclick="quickSelect('end', '板橋家')">板橋</button>
+                    </div>
+                </div>
+
+                <!-- 金額 -->
+                <div class="form-group">
+                    <label for="amount">車資金額 (元)</label>
+                    <input type="number" id="amount" inputmode="numeric" placeholder="請輸入扣款金額">
+                </div>
+
+                <button class="btn" id="submit-btn" onclick="saveRecord()">儲存扣款紀錄</button>
+                <button class="btn btn-secondary" id="cancel-btn" style="display:none;" onclick="cancelEdit()">取消編輯</button>
+            </div>
+
+            <!-- 明細清單 -->
+            <div class="card">
+                <h2>車資消費明細</h2>
+                <div id="record-list">
+                    <!-- 歷史紀錄 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 本地快取 (作為備份及渲染快取)
+        let appData = {
+            prepaids: [],
+            records: []
+        };
+
+        const DEFAULT_URL = "https://script.google.com/macros/s/AKfycby5EoMBnLGrqpEyS4XuOCZig2vsmDTJaD-pFaztrJN_9la2mZIcnCtA0lRit8V7ZWvY/exec";
+
+        window.onload = function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('ride-date').value = today;
+            document.getElementById('prepaid-date').value = today;
+            
+            // 如果本地已有存，優先用本地；若無則自動使用剛剛綁定的 URL
+            let currentUrl = localStorage.getItem('taxi_gas_url');
+            if (!currentUrl) {
+                localStorage.setItem('taxi_gas_url', DEFAULT_URL);
+                currentUrl = DEFAULT_URL;
+            }
+            document.getElementById('gas-url').value = currentUrl;
+            
+            fetchCloudData();
+        };
+
+        function toggleConfig() {
+            const card = document.getElementById('config-card');
+            if (card.style.display === 'none') {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        function saveGasUrl() {
+            const url = document.getElementById('gas-url').value.trim();
+            localStorage.setItem('taxi_gas_url', url);
+            if (url) {
+                fetchCloudData();
+            }
+        }
+
+        function getGasUrl() {
+            return localStorage.getItem('taxi_gas_url') || DEFAULT_URL;
+        }
+
+        function toggleLoading(show) {
+            document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+        }
+
+        function quickSelect(type, value) {
+            if (type === 'start') {
+                document.getElementById('start-point').value = value;
+            } else if (type === 'end') {
+                document.getElementById('end-point').value = value;
+            }
+        }
+
+        function fetchCloudData() {
+            const url = getGasUrl();
+            if (!url) return;
+
+            toggleLoading(true);
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data) {
+                        appData.prepaids = data.prepaids || [];
+                        appData.records = data.records || [];
+                        renderAll();
+                    }
+                    toggleLoading(false);
+                })
+                .catch(error => {
+                    console.error("讀取雲端資料失敗:", error);
+                    toggleLoading(false);
+                    alert("讀取雲端資料失敗，請確認試算表端是否已開啟共享權限，以及 GAS 部署是否正確！");
+                });
+        }
+
+        function addPrepaid() {
+            const url = getGasUrl();
+            if (!url) {
+                alert("請先設定雲端同步網址！");
+                return;
+            }
+
+            const date = document.getElementById('prepaid-date').value;
+            const val = parseInt(document.getElementById('prepaid-amount').value);
+            
+            if (!date) {
+                alert('請選擇預付日期！');
+                return;
+            }
+            if (isNaN(val) || val <= 0) {
+                alert('請輸入正確的預付金額！');
+                return;
+            }
+            
+            toggleLoading(true);
+            
+            const payload = {
+                action: "addPrepaid",
+                date: date,
+                amount: val
+            };
+
+            fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                setTimeout(() => {
+                    fetchCloudData();
+                    document.getElementById('prepaid-amount').value = '';
+                    alert('雲端新增預付款成功！');
+                }, 1000);
+            })
+            .catch(err => {
+                toggleLoading(false);
+                alert("儲存至雲端失敗！");
+            });
+        }
+
+        function deleteRecord(index) {
+            const url = getGasUrl();
+            if (!url) {
+                alert("請先設定雲端網址！");
+                return;
+            }
+
+            if (confirm('確定要自雲端刪除這筆車資消費紀錄嗎？')) {
+                toggleLoading(true);
+                const record = appData.records[index];
+
+                const payload = {
+                    action: "deleteRecord",
+                    date: record.date,
+                    start: record.start,
+                    end: record.end,
+                    amount: record.amount
+                };
+
+                fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                })
+                .then(() => {
+                    setTimeout(() => {
+                        fetchCloudData();
+                        alert('自雲端刪除紀錄成功！');
+                    }, 1000);
+                })
+                .catch(err => {
+                    toggleLoading(false);
+                    alert("刪除失敗！");
+                });
+            }
+        }
+
+        function saveRecord() {
+            const url = getGasUrl();
+            if (!url) {
+                alert("請先設定雲端網址！");
+                return;
+            }
+
+            const date = document.getElementById('ride-date').value;
+            const start = document.getElementById('start-point').value.trim();
+            const end = document.getElementById('end-point').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+            const editIndex = document.getElementById('edit-index').value;
+
+            if (!date || !start || !end || !amount) {
+                alert('請完整填寫乘車日期、上下車地點與車資金額！');
+                return;
+            }
+
+            if (editIndex !== "") {
+                alert("雲端版直接與試算表對齊，若需修改請先點「刪除」該筆紀錄，再重新新增，以維持多端同步數據一致！");
+                cancelEdit();
+                return;
+            }
+
+            toggleLoading(true);
+
+            const payload = {
+                action: "addRecord",
+                date: date,
+                start: start,
+                end: end,
+                amount: parseInt(amount)
+            };
+
+            fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(() => {
+                setTimeout(() => {
+                    fetchCloudData();
+                    document.getElementById('start-point').value = '';
+                    document.getElementById('end-point').value = '';
+                    document.getElementById('amount').value = '';
+                    document.getElementById('ride-date').value = new Date().toISOString().split('T')[0];
+                    alert('雲端儲存成功！');
+                }, 1000);
+            })
+            .catch(err => {
+                toggleLoading(false);
+                alert("儲存失敗！");
+            });
+        }
+
+        function deletePrepaid(index) {
+            alert("為了確保預付金安全，儲值歷史的修改/刪除請直接開啟您的 Google 試算表進行手動調整，然後在網頁點選「重新整理」即可！");
+        }
+
+        function renderAll() {
+            const prepaidHistoryContainer = document.getElementById('prepaid-history-list');
+            prepaidHistoryContainer.innerHTML = '';
+            
+            let totalPrepaid = 0;
+            appData.prepaids.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            appData.prepaids.forEach((p, idx) => {
+                totalPrepaid += p.amount;
+                const pItem = document.createElement('div');
+                pItem.className = 'history-item';
+                pItem.innerHTML = `
+                    <span>📅 ${p.date} 儲值 <strong>$${p.amount}</strong> 元</span>
+                    <span style="color: #999; font-size:14px;">(於試算表修改)</span>
+                `;
+                prepaidHistoryContainer.appendChild(pItem);
+            });
+            
+            if (appData.prepaids.length === 0) {
+                prepaidHistoryContainer.innerHTML = '<p style="text-align:center; color:#555; margin:5px 0; font-size:14px;">暫無雲端儲值歷史紀錄</p>';
+            }
+
+            const listContainer = document.getElementById('record-list');
+            listContainer.innerHTML = '';
+
+            let totalSpent = 0;
+            appData.records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            appData.records.forEach((record, index) => {
+                totalSpent += parseInt(record.amount);
+
+                const item = document.createElement('div');
+                item.className = 'record-item';
+                item.innerHTML = `
+                    <div class="record-header">
+                        <span>📅 ${record.date}</span>
+                        <span class="record-amount">-$${record.amount} 元</span>
+                    </div>
+                    <div class="record-route">
+                        📍 <strong>${record.start}</strong> ➡️ <strong>${record.end}</strong>
+                    </div>
+                    <div class="record-actions">
+                        <button class="btn-sm btn-delete" style="width:100%" onclick="deleteRecord(${index})">🗑️ 刪除紀錄</button>
+                    </div>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            if (appData.records.length === 0) {
+                listContainer.innerHTML = '<p style="text-align:center; color:#555; font-size:18px; margin: 20px 0;">目前無扣款紀錄</p>';
+            }
+
+            const balance = totalPrepaid - totalSpent;
+
+            document.getElementById('prepaid-display').innerText = '$' + totalPrepaid.toLocaleString();
+            document.getElementById('total-spent-display').innerText = '$' + totalSpent.toLocaleString();
+            
+            const balanceDisplay = document.getElementById('balance-display');
+            balanceDisplay.innerText = '$' + balance.toLocaleString();
+            if (balance < 0) {
+                balanceDisplay.className = 'info-value negative';
+            } else {
+                balanceDisplay.className = 'info-value';
+            }
+        }
+
+        function cancelEdit() {
+            document.getElementById('edit-index').value = "";
+            document.getElementById('form-title').innerText = "新增車資紀錄";
+            document.getElementById('submit-btn').innerText = "儲存扣款紀錄";
+            document.getElementById('cancel-btn').style.display = "none";
+            
+            document.getElementById('start-point').value = '';
+            document.getElementById('end-point').value = '';
+            document.getElementById('amount').value = '';
+        }
+    </script>
+</body>
+</html>
